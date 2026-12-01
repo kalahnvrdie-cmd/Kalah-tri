@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.Maths - ත්‍රිකෝණමිතිය (මුල සිට CD සූත්‍ර දක්වා)</title>
+    
+    <!-- MathJax for Mathematical Formulas -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['$$', '$$']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://jsdelivr.net"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #dbeafe;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans Sinhala', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 1px solid #cbd5e1;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn:hover {
+            background: var(--accent);
+            border-color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            color: var(--primary-dark);
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+        }
+
+        .formula-box {
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .example-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .example-title {
+            font-weight: 700;
+            color: #b45309;
+            margin-bottom: 0.5rem;
+        }
+
+        .solution-btn {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .solution-btn:hover {
+            background: #d97706;
+        }
+
+        .solution-content {
+            display: none;
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px dashed #fcd34d;
+            overflow-x: auto;
+        }
+
+        .quadrant-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .quad-box {
+            padding: 1rem;
+            background: var(--accent);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📐 සංයුක්ත ගණිතය - ත්‍රිකෝණමිතිය</h1>
+    <p>මූලික සිද්ධාන්තවල සිට CD සූත්‍ර දක්වා සරල මගපෙන්වීම</p>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('tab1', this)">1. මූලික අනුපාත හා වෘත්ත පාද</button>
+        <button class="tab-btn" onclick="openTab('tab2', this)">2. සර්වසාම්‍යය (Identities)</button>
+        <button class="tab-btn" onclick="openTab('tab3', this)">3. සංයුක්ත කෝණ (A ± B)</button>
+        <button class="tab-btn" onclick="openTab('tab4', this)">4. ගුණිත සූත්‍ර (2sinAcosB)</button>
+        <button class="tab-btn" onclick="openTab('tab5', this)">5. CD සූත්‍ර (C ± D)</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div id="tab1" class="section active">
+        <div class="card">
+            <h2>1.1 ත්‍රිකෝණමිතික අනුපාත සහ පරස්පර</h2>
+            <p>සෘජුකෝණී ත්‍රිකෝණයක කෝණයක් \(\theta\) නම්:</p>
+            <div class="formula-box">
+                $$\sin\theta = \frac{\text{සම්මුඛ පාදය}}{\text{කර්ණය}}, \quad \cos\theta = \frac{\text{බද්ධ පාදය}}{\text{කර්ණය}}, \quad \tan\theta = \frac{\text{සම්මුඛ පාදය}}{\text{බද්ධ පාදය}}$$
+                <hr style="margin: 10px 0; border: 0; border-top: 1px solid #cbd5e1;">
+                $$\csc\theta = \frac{1}{\sin\theta}, \quad \sec\theta = \frac{1}{\cos\theta}, \quad \cot\theta = \frac{1}{\tan\theta} = \frac{\cos\theta}{\sin\theta}$$
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>1.2 වෘත්ත පාද (Quadrants - ASTC නීතිය)</h2>
+            <p>එක් එක් වෘත්ත පාදයේ ධන (+) වන අනුපාත පහත දැක්වේ (All Silver Tea Cups):</p>
+            <div class="quadrant-grid">
+                <div class="quad-box">2 වන පාදය (\(90^\circ - 180^\circ\))<br><b>\(\sin\theta, \csc\theta\) පමණක් (+)</b></div>
+                <div class="quad-box">1 වන පාදය (\(0^\circ - 90^\circ\))<br><b>සියල්ලම (All) (+)</b></div>
+                <div class="quad-box">3 වන පාදය (\(180^\circ - 270^\circ\))<br><b>\(\tan\theta, \cot\theta\) පමණක් (+)</b></div>
+                <div class="quad-box">4 වන පාදය (\(270^\circ - 360^\circ\))<br><b>\(\cos\theta, \sec\theta\) පමණක් (+)</b></div>
+            </div>
+            <p><b>වැදගත් නීති:</b></p>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                <li>\(180^\circ \pm \theta\) සහ \(360^\circ \pm \theta\) වලදී අනුපාතය <b>වෙනස් නොවේ</b>. (උදා: \(\sin(180^\circ - \theta) = \sin\theta\))</li>
+                <li>\(90^\circ \pm \theta\) සහ \(270^\circ \pm \theta\) වලදී අනුපාතය <b>වෙනස් වේ</b> (\(\sin \leftrightarrow \cos\), \(\tan \leftrightarrow \cot\)).</li>
+            </ul>
+
+            <div class="example-box">
+                <div class="example-title">උදාහරණ ගැටලුව 1: \(\cos 150^\circ\) හි අගය සොයන්න.</div>
+                <button class="solution-btn" onclick="toggleSol('sol1')">විසඳුම පෙන්වන්න / සඟවන්න</button>
+                <div id="sol1" class="solution-content">
+                    <p><b>පියවර 1:</b> \(150^\circ\) අයත් වන්නේ 2 වන වෘත්ත පාදයටයි. 2 වන පාදයේ \(\cos\) සෘණ (-) වේ.</p>
+                    <p><b>පියවර 2:</b> \(\cos 150^\circ = \cos(180^\circ - 30^\circ) = -\cos 30^\circ\)</p>
+                    <p><b>පිළිතුර:</b> \(-\frac{\sqrt{3}}{2}\)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div id="tab2" class="section">
+        <div class="card">
+            <h2>2. මූලික ත්‍රිකෝණමිතික සර්වසාම්‍යය (Pythagorean Identities)</h2>
+            <p>ඕනෑම \(\theta\) කෝණයක් සඳහා පහත සමීකරණ සත්‍ය වේ:</p>
+            <div class="formula-box">
+                $$1.\quad \sin^2\theta + \cos^2\theta = 1$$
+                $$2.\quad 1 + \tan^2\theta = \sec^2\theta \implies \sec^2\theta - \tan^2\theta = 1$$
+                $$3.\quad 1 + \cot^2\theta = \csc^2\theta \implies \csc^2\theta - \cot^2\theta = 1$$
+            </div>
+
+            <div class="example-box">
+                <div class="example-title">උදාහරණ ගැටලුව 2: \(\frac{1}{1 - \sin\theta} + \frac{1}{1 + \sin\theta} = 2\sec^2\theta\) බව සාධනය කරන්න.</div>
+                <button class="solution-btn" onclick="toggleSol('sol2')">විසඳුම පෙන්වන්න / සඟවන්න</button>
+                <div id="sol2" class="solution-content">
+                    <p><b>වම් පස (LHS):</b></p>
+                    $$= \frac{(1 + \sin\theta) + (1 - \sin\theta)}{(1 - \sin\theta)(1 + \sin\theta)}$$
+                    $$= \frac{2}{1 - \sin^2\theta}$$
+                    <p>\(\sin^2\theta + \cos^2\theta = 1\) නිසා \(1 - \sin^2\theta = \cos^2\theta\) වේ.</p>
+                    $$= \frac{2}{\cos^2\theta} = 2\sec^2\theta = \text{දකුණු පස (RHS)}$$
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- TAB 3 -->
+    <div id="tab3" class="section">
+        <div class="card">
+            <h2>3. සංයුක්ත කෝණ සූත්‍ර (Compound Angles)</h2>
+            <p>කෝණ දෙකක එකතුවක් හෝ අන්තරයක් සඳහා සූත්‍ර:</p>
+            <div class="formula-box">
+                $$\sin(A + B) = \sin A \cos B + \cos A \sin B$$
+                $$\sin(A - B) = \sin A \cos B - \cos A \sin B$$
+                <hr style="margin: 10px 0; border: 0; border-top: 1px solid #cbd5e1;">
+                $$\cos(A + B) = \cos A \cos B - \sin A \sin B$$
+                $$\cos(A - B) = \cos A \cos B + \sin A \sin B$$
+                <hr style="margin: 10px 0; border: 0; border-top: 1px solid #cbd5e1;">
+                $$\tan(A + B) = \frac{\tan A + \tan B}{1 - \tan A \tan B}$$
+                $$\tan(A - B) = \frac{\tan A - \tan B}{1 + \tan A \tan B}$$
+            </div>
+
+            <div class="example-box">
+                <div class="example-title">උදාහරණ ගැටලුව 3: \(\sin 75^\circ\) හි නිවැරදි අගය සොයන්න.</div>
+                <button class="solution-btn" onclick="toggleSol('sol3')">විසඳුම පෙන්වන්න / සඟවන්න</button>
+                <div id="sol3" class="solution-content">
+                    <p>\(75^\circ = 45^\circ + 30^\circ\) ලෙස ලිවිය හැක.</p>
+                    $$\sin(45^\circ + 30^\circ) = \sin 45^\circ \cos 30^\circ + \cos 45^\circ \sin 30^\circ$$
+                    $$= \left(\frac{1}{\sqrt{2}} \times \frac{\sqrt{3}}{2}\right) + \left(\frac{1}{\sqrt{2}} \times \frac{1}{2}\right)$$
+                    $$= \frac{\sqrt{3} + 1}{2\sqrt{2}}$$
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4 -->
+    <div id="tab4" class="section">
+        <div class="card">
+            <h2>4. ගුණිතය ඓක්‍යයකට/අන්තරයකට හැරවීම (Product to Sum)</h2>
+            <p>සංයුක්ත කෝණ සූත්‍ර එකතු කිරීමෙන් සහ අඩු කිරීමෙන් මෙම සූත්‍ර 4 ලැබේ:</p>
+            <div class="formula-box">
+                $$2\sin A \cos B = \sin(A + B) + \sin(A - B)$$
+                $$2\cos A \sin B = \sin(A + B) - \sin(A - B)$$
+                $$2\cos A \cos B = \cos(A + B) + \cos(A - B)$$
+                $$2\sin A \sin B = \cos(A - B) - \cos(A + B)$$
+            </div>
+            <p style="color: #dc2626; font-size: 0.9rem;">* 4 වන සූත්‍රයේ \(\cos(A - B)\) මුලින් එන බව විශේෂයෙන් මතක තබා ගන්න!</p>
+
+            <div class="example-box">
+                <div class="example-title">උදාහරණ ගැටලුව 4: \(2\sin 40^\circ \cos 20^\circ\) සුළු කරන්න.</div>
+                <button class="solution-btn" onclick="toggleSol('sol4')">විසඳුම පෙන්වන්න / සඟවන්න</button>
+                <div id="sol4" class="solution-content">
+                    <p>මෙහි \(A = 40^\circ\) සහ \(B = 20^\circ\) වේ. පළමු සූත්‍රය යොදමු:</p>
+                    $$2\sin 40^\circ \cos 20^\circ = \sin(40^\circ + 20^\circ) + \sin(40^\circ - 20^\circ)$$
+                    $$= \sin 60^\circ + \sin 20^\circ = \frac{\sqrt{3}}{2} + \sin 20^\circ$$
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5 -->
+    <div id="tab5" class="section">
+        <div class="card">
+            <h2>5. CD සූත්‍ර (Sum/Difference to Product)</h2>
+            <p>\(A + B = C\) සහ \(A - B = D\) ලෙස ආදේශ කළ විට ඉහත සූත්‍ර වලින් CD සූත්‍ර ලැබේ:</p>
+            <div class="formula-box">
+                $$\sin C + \sin D = 2\sin\left(\frac{C + D}{2}\right)\cos\left(\frac{C - D}{2}\right)$$
+                $$\sin C - \sin D = 2\cos\left(\frac{C + D}{2}\right)\sin\left(\frac{C - D}{2}\right)$$
+                $$\cos C + \cos D = 2\cos\left(\frac{C + D}{2}\right)\cos\left(\frac{C - D}{2}\right)$$
+                $$\cos C - \cos D = 2\sin\left(\frac{C + D}{2}\right)\sin\left(\frac{D - C}{2}\right) = -2\sin\left(\frac{C + D}{2}\right)\sin\left(\frac{C - D}{2}\right)$$
+            </div>
+            <p style="color: #dc2626; font-size: 0.9rem;">* \(\cos C - \cos D\) සූත්‍රයේදී <b>\(\frac{D - C}{2}\)</b> හෝ ඉදිරියෙන් <b>සෘණ (-)</b> ලකුණක් යෙදෙන බව මතක තබා ගන්න.</p>
+
+            <div class="example-box">
+                <div class="example-title">උදාහරණ ගැටලුව 5: \(\frac{\sin 5x + \sin 3x}{\cos 5x + \cos 3x} = \tan 4x\) බව සාධනය කරන්න.</div>
+                <button class="solution-btn" onclick="toggleSol('sol5')">විසඳුම පෙන්වන්න / සඟවන්න</button>
+                <div id="sol5" class="solution-content">
+                    <p><b>ලවයට \(\sin C + \sin D\) ද, හරයට \(\cos C + \cos D\) ද යොදමු (\(C = 5x, D = 3x\)):</b></p>
+                    $$\text{LHS} = \frac{2\sin\left(\frac{5x + 3x}{2}\right)\cos\left(\frac{5x - 3x}{2}\right)}{2\cos\left(\frac{5x + 3x}{2}\right)\cos\left(\frac{5x - 3x}{2}\right)}$$
+                    $$= \frac{2\sin 4x \cos x}{2\cos 4x \cos x}$$
+                    <p>\(2\cos x\) කැපී ගිය විට:</p>
+                    $$= \frac{\sin 4x}{\cos 4x} = \tan 4x = \text{RHS}$$
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>A/L Combined Mathematics - Trigonometry Learning App</p>
+</footer>
+
+<script>
+    function openTab(tabId, btnElement) {
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(sec => sec.classList.remove('active'));
+
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        btnElement.classList.add('active');
+        
+        if (window.MathJax) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    function toggleSol(solId) {
+        const solDiv = document.getElementById(solId);
+        if (solDiv.style.display === "block") {
+            solDiv.style.display = "none";
+        } else {
+            solDiv.style.display = "block";
+            if (window.MathJax) {
+                MathJax.typesetPromise([solDiv]);
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
